@@ -1,22 +1,36 @@
 from transformers import pipeline
 
-def main() -> None:
-    # Example code that fetches and uses a local model
-    model_name_or_path = "Qwen/Qwen3-1.7B"
+MODEL_NAME = "facebook/bart-large-mnli"
 
-    generator = pipeline(
-        "text-generation", 
-        model_name_or_path, 
-        dtype="auto", 
-        device_map="auto",
+def main() -> None:
+    # Construct classifier
+    classifier = pipeline(
+        "zero-shot-classification", 
+        MODEL_NAME, 
     )
 
-    messages = [
-        {"role": "user", "content": "Give me a short introduction to large language models."},
+    # Example posts
+    posts = [
+        "I am eating fruit.",
+        "Windows has really gone downhill.",
+        "Bored as hell.",
+        "My HP printer is broken.",
+        "Just got fired from Staples.",
+        "What kind of bird is this?",
     ]
-    messages = generator(messages, max_new_tokens=32768)[0]["generated_text"]
-    print(messages[-1]["content"])
 
-    messages.append({"role": "user", "content": "In a single sentence."})
-    messages = generator(messages, max_new_tokens=32768)[0]["generated_text"]
-    print(messages[-1]["content"])
+    # Filter each post based on whether it "is about a company" or "not about a company"
+    filtered_posts = list(filter(
+        lambda post: is_category(classifier, post, "is about a company", "not about a company"),
+        posts))
+
+    # Print the filtered posts
+    print(filtered_posts)
+
+def is_category(classifier: ZeroShotClassificationPipeline, post: str, accept: str, reject: str) -> bool:
+    result = classifier(
+        post,
+        [ accept, reject ]
+    )
+
+    return result["labels"][0] == accept
