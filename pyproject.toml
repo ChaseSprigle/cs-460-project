@@ -7,7 +7,9 @@ authors = [
     { name = "Chase Sprigle", email = "chase@sprigle.org" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "transformers[torch]>=5.20.1",
+]
 
 [project.scripts]
 market-predictor = "market_predictor:main"
