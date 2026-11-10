@@ -77,13 +77,13 @@ merged_tweets["post_date"] = pd.to_datetime(
 # Create a month column
 merged_tweets["month"] = merged_tweets["post_date"].dt.to_period("M")
 
-# Randomly selecting up to 1000 tweets from each month
+# Randomly selecting up to 10000 tweets from each month
 sample_tweets = (
     merged_tweets
     .groupby("month", group_keys=False)
     .apply(
         lambda group: group.sample(
-            n=min(len(group), 1000),
+            n=min(len(group), 10000),
             random_state=42
         )
     )
