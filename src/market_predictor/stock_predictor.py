@@ -4,6 +4,8 @@ import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from transformers import pipeline
+from sklearn.model_selection import train_test_split
+from pathlib import Path
 
 # Historical Market Data (Not sure if we are allowed to use this, but we'll ask)
 import yfinance as yf 
@@ -14,7 +16,7 @@ finbert_analyzer = pipeline(
     "sentiment-analysis",
     model = "ProsusAI/finbert"
 )
-
+""" 
 # Load in google trends data
 trends = pd.read_csv("google_trends.tsv", sep="\t")
 
@@ -25,9 +27,31 @@ trends["date"] = pd.to_datetime(
 )
 
 # Load in kaggle datset - NEED TO FIGURE OUT HOW TO CONDENSE THESE FILES
-companies = pd.read_csv("data/Company.csv")
-tweets = pd.read_csv("data/Tweet.csv")
-company_tweets = pd.read_csv("data/Company_Tweet.csv")
+companies = pd.read_csv("Company.csv")
+tweets = pd.read_csv("Tweet.csv")
+company_tweets = pd.read_csv("Company_Tweet.csv")
+"""
+
+SCRIPT_DIR = Path(__file__).resolve().parent          # src/market_predictor
+PROJECT_ROOT = SCRIPT_DIR.parent.parent               # cs-460-project root
+
+#data directory
+DATA_DIR = PROJECT_ROOT / "data"
+
+#load google trends data
+trends_path = DATA_DIR / "google_trends.tsv"
+trends = pd.read_csv(trends_path, sep="\t")
+
+# Convert date 
+trends["date"] = pd.to_datetime(
+    trends["date"],
+    format="%b %Y"
+)
+
+# Load Kaggle dataset
+companies = pd.read_csv(DATA_DIR / "Company.csv")
+tweets = pd.read_csv(DATA_DIR / "Tweet.csv")
+company_tweets = pd.read_csv(DATA_DIR / "Company_Tweet.csv")
 
 # Merge tweets with their corresponding companies
 merged_tweets = pd.merge(
@@ -53,13 +77,13 @@ merged_tweets["post_date"] = pd.to_datetime(
 # Create a month column
 merged_tweets["month"] = merged_tweets["post_date"].dt.to_period("M")
 
-# Randomly selecting up to 100 tweets from each month
+# Randomly selecting up to 10000 tweets from each month
 sample_tweets = (
     merged_tweets
     .groupby("month", group_keys=False)
     .apply(
         lambda group: group.sample(
-            n=min(len(group), 100),
+            n=min(len(group), 10000),
             random_state=42
         )
     )
@@ -216,3 +240,39 @@ else:
     print("No relevant tweets found.")
 
 # Run Random Forest here:
+
+#sort data by company and date to ensure proper time series order
+combined_data = combined_data.sort_values(["ticker_symbol","date"]).reset_index(drop=True)
+
+#returns 1 if the next day's closing price is higher than today's, else 0
+combined_data["next_day_close"] = combined_data.groupby("ticker_symbol")["Close"].shift(-1)
+combined_data["target"] = (combined_data["next_day_close"] > combined_data["Close"]).astype(int)
+
+#drop rows with NaN values in the target column (last day for each company)
+model_data = combined_data.dropna(subset=["target"]).copy()
+
+features = ["positive_ratio", "negative_ratio", "tweet_count", "Close", "Volume"] 
+
+x = model_data[features]
+y = model_data["target"]
+
+#split data into training and testing sets using shuffle=False to maintain time series order
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, shuffle=False)
+
+#train random forest model
+rf_classifer = RandomForestClassifier(n_estimators=100, max_depth=5, random_state=42)
+rf_classifer.fit(x_train, y_train)
+
+#make predictions
+y_pred = rf_classifer.predict(x_test)
+
+print("Random Forest Results:")
+print(f"Accuracy Score: {accuracy_score(y_test, y_pred):.4f}\n")
+print("Classification Report:\n", classification_report(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+#feature analysis
+feature_importances = pd.Series(
+    rf_classifer.feature_importances_, index=features
+).sort_values(ascending=False)
+print("\nFeature Importances:\n", feature_importances)
