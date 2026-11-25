@@ -1,0 +1,178 @@
+Sentiment counts:
+sentiment
+neutral     482922
+negative     62386
+positive     54692
+Name: count, dtype: int64
+
+Daily sentiment summary:
+sentiment ticker_symbol       date  negative  neutral  positive  tweet_count  positive_ratio  negative_ratio
+0                  AAPL 2015-01-01         3       39         4           46        0.086957        0.065217
+1                  AAPL 2015-01-02        15      109        11          135        0.081481        0.111111
+2                  AAPL 2015-01-03         4       39         4           47        0.085106        0.085106
+3                  AAPL 2015-01-04         3       49         3           55        0.054545        0.054545
+4                  AAPL 2015-01-05        21      128        19          168        0.113095        0.125000
+5                  AAPL 2015-01-06        12      115        24          151        0.158940        0.079470
+6                  AAPL 2015-01-07        12      124        13          149        0.087248        0.080537
+7                  AAPL 2015-01-08        14      172        37          223        0.165919        0.062780
+8                  AAPL 2015-01-09        10      128        17          155        0.109677        0.064516
+9                  AAPL 2015-01-10         3       43         3           49        0.061224        0.061224
+10                 AAPL 2015-01-11         0       36         3           39        0.076923        0.000000
+11                 AAPL 2015-01-12         6      127        13          146        0.089041        0.041096
+12                 AAPL 2015-01-13        17      137        36          190        0.189474        0.089474
+13                 AAPL 2015-01-14        15       86        16          117        0.136752        0.128205
+14                 AAPL 2015-01-15        25      101        26          152        0.171053        0.164474
+15                 AAPL 2015-01-16        21      132        15          168        0.089286        0.125000
+16                 AAPL 2015-01-17         4       36         3           43        0.069767        0.093023
+17                 AAPL 2015-01-18         0       26         4           30        0.133333        0.000000
+18                 AAPL 2015-01-19         3       47         1           51        0.019608        0.058824
+19                 AAPL 2015-01-20        12      125        15          152        0.098684        0.078947
+
+Daily sentiment summary:
+sentiment ticker_symbol       date  negative  neutral  positive  tweet_count  positive_ratio  negative_ratio
+0                  AAPL 2015-01-01         3       39         4           46        0.086957        0.065217
+1                  AAPL 2015-01-02        15      109        11          135        0.081481        0.111111
+2                  AAPL 2015-01-03         4       39         4           47        0.085106        0.085106
+3                  AAPL 2015-01-04         3       49         3           55        0.054545        0.054545
+4                  AAPL 2015-01-05        21      128        19          168        0.113095        0.125000
+5                  AAPL 2015-01-06        12      115        24          151        0.158940        0.079470
+6                  AAPL 2015-01-07        12      124        13          149        0.087248        0.080537
+7                  AAPL 2015-01-08        14      172        37          223        0.165919        0.062780
+8                  AAPL 2015-01-09        10      128        17          155        0.109677        0.064516
+9                  AAPL 2015-01-10         3       43         3           49        0.061224        0.061224
+10                 AAPL 2015-01-11         0       36         3           39        0.076923        0.000000
+11                 AAPL 2015-01-12         6      127        13          146        0.089041        0.041096
+12                 AAPL 2015-01-13        17      137        36          190        0.189474        0.089474
+13                 AAPL 2015-01-14        15       86        16          117        0.136752        0.128205
+14                 AAPL 2015-01-15        25      101        26          152        0.171053        0.164474
+15                 AAPL 2015-01-16        21      132        15          168        0.089286        0.125000
+16                 AAPL 2015-01-17         4       36         3           43        0.069767        0.093023
+17                 AAPL 2015-01-18         0       26         4           30        0.133333        0.000000
+18                 AAPL 2015-01-19         3       47         1           51        0.019608        0.058824
+19                 AAPL 2015-01-20        12      125        15          152        0.098684        0.078947
+
+Daily sentiment summary:
+sentiment ticker_symbol       date  negative  neutral  positive  tweet_count  positive_ratio  negative_ratio
+0                  AAPL 2015-01-01         3       39         4           46        0.086957        0.065217
+1                  AAPL 2015-01-02        15      109        11          135        0.081481        0.111111
+2                  AAPL 2015-01-03         4       39         4           47        0.085106        0.085106
+3                  AAPL 2015-01-04         3       49         3           55        0.054545        0.054545
+4                  AAPL 2015-01-05        21      128        19          168        0.113095        0.125000
+5                  AAPL 2015-01-06        12      115        24          151        0.158940        0.079470
+6                  AAPL 2015-01-07        12      124        13          149        0.087248        0.080537
+7                  AAPL 2015-01-08        14      172        37          223        0.165919        0.062780
+8                  AAPL 2015-01-09        10      128        17          155        0.109677        0.064516
+9                  AAPL 2015-01-10         3       43         3           49        0.061224        0.061224
+10                 AAPL 2015-01-11         0       36         3           39        0.076923        0.000000
+11                 AAPL 2015-01-12         6      127        13          146        0.089041        0.041096
+12                 AAPL 2015-01-13        17      137        36          190        0.189474        0.089474
+13                 AAPL 2015-01-14        15       86        16          117        0.136752        0.128205
+14                 AAPL 2015-01-15        25      101        26          152        0.171053        0.164474
+15                 AAPL 2015-01-16        21      132        15          168        0.089286        0.125000
+16                 AAPL 2015-01-17         4       36         3           43        0.069767        0.093023
+17                 AAPL 2015-01-18         0       26         4           30        0.133333        0.000000
+18                 AAPL 2015-01-19         3       47         1           51        0.019608        0.058824
+19                 AAPL 2015-01-20        12      125        15          152        0.098684        0.078947
+   ticker_symbol                                               body sentiment  sentiment_score
+0           TSLA  #CES2015 #Mercedes car of the future vs $TSLA....   neutral         0.926590
+1           AAPL  $GROC Stock Message Board Updated Wednesday, J...   neutral         0.940711
+2           AAPL  RT $BABA Algos triggered SELL in SIGMA-X, CROS...   neutral         0.782348
+3           AAPL  $msft using $aapl iPhone sales success for its...   neutral         0.873438
+4           TSLA  Elon Musk’s remarks regarding the company’s fi...   neutral         0.914368
+5           AAPL  THE BINARY OPTIONS COMPETITION WIN $100,000 ht...   neutral         0.789023
+6           GOOG  Google is the new Microsoft and that should fr...   neutral         0.915582
+7           TSLA  $TSLA CEO Musk says current wait time for Mode...   neutral         0.729279
+8           AAPL  APPLE Volatility Technicals - Daily Levels and...   neutral         0.845845
+9           TSLA  $TSLA may pop 1h stochastics coiled and almost...  negative         0.491960
+10          AMZN  JP Morgan Ups Amazon's Price Target $AMZN http...  positive         0.483425
+11          AAPL                            $AAPL earnings out yet?   neutral         0.624660
+12          AMZN  FedEx, UPS Recalculate, Raise Rates  http://ao...   neutral         0.524116
+13          AAPL  $AAPL what goes up must come down but when !ht...   neutral         0.641170
+14          AAPL  $AAPL - Apple Says App Store Sales Rose 50% in...  positive         0.942178
+15          AAPL  $FB $AAPL $GOOGL certainly the names we focus ...   neutral         0.950569
+16          AAPL  $AAPL seeing China numbers, where's the Xioami...   neutral         0.920554
+17          GOOG  Raymond James Analyst Expects 17% Year-Over-Ye...  positive         0.930580
+18          TSLA  $MXWL Possible bottom here. $TSLA 's Musk clai...   neutral         0.865322
+19          AAPL  THE BINARY OPTIONS COMPETITION WIN $100,000 ht...   neutral         0.789023
+Downloading AAPL...
+Downloading AMZN...
+Downloading GOOG...
+Downloading GOOGL...
+Downloading MSFT...
+Downloading TSLA...
+
+Stock price data:
+        date       Open       High        Low      Close  Adj Close     Volume  Dividends  Stock Splits ticker_symbol
+0 2015-01-02  27.847500  27.860001  26.837500  27.332500  24.153404  212818400        0.0           0.0          AAPL
+1 2015-01-05  27.072500  27.162500  26.352501  26.562500  23.472965  257142000        0.0           0.0          AAPL
+2 2015-01-06  26.635000  26.857500  26.157499  26.565001  23.475170  263188400        0.0           0.0          AAPL
+3 2015-01-07  26.799999  27.049999  26.674999  26.937500  23.804344  160423600        0.0           0.0          AAPL
+4 2015-01-08  27.307501  28.037500  27.174999  27.972500  24.718964  237458000        0.0           0.0          AAPL
+
+Combined dataset:
+        date       Open       High        Low      Close  Adj Close     Volume  Dividends  Stock Splits ticker_symbol  negative  neutral  positive  tweet_count  positive_ratio  negative_ratio
+0 2015-01-02  27.847500  27.860001  26.837500  27.332500  24.153404  212818400        0.0           0.0          AAPL        15      109        11          135        0.081481        0.111111
+1 2015-01-05  27.072500  27.162500  26.352501  26.562500  23.472965  257142000        0.0           0.0          AAPL        21      128        19          168        0.113095        0.125000
+2 2015-01-06  26.635000  26.857500  26.157499  26.565001  23.475170  263188400        0.0           0.0          AAPL        12      115        24          151        0.158940        0.079470
+3 2015-01-07  26.799999  27.049999  26.674999  26.937500  23.804344  160423600        0.0           0.0          AAPL        12      124        13          149        0.087248        0.080537
+4 2015-01-08  27.307501  28.037500  27.174999  27.972500  24.718964  237458000        0.0           0.0          AAPL        14      172        37          223        0.165919        0.062780
+
+Dataset shape: (7542, 16)
+sentiment
+neutral     482922
+negative     62386
+positive     54692
+Name: count, dtype: int64
+
+Tweet date range:
+2015-01-01 00:10:05
+2019-12-31 23:17:41
+
+Sentiment rows per company:
+ticker_symbol
+AAPL     1818
+AMZN     1825
+GOOG     1823
+GOOGL    1826
+MSFT     1826
+TSLA     1826
+dtype: int64
+
+Combined rows per company:
+ticker_symbol
+AAPL     1254
+AMZN     1257
+GOOG     1257
+GOOGL    1258
+MSFT     1258
+TSLA     1258
+dtype: int64
+
+Combined date range:
+2015-01-02 00:00:00
+2019-12-31 00:00:00
+Random Forest Results:
+Accuracy Score: 0.4937
+
+Classification Report:
+               precision    recall  f1-score   support
+
+           0       0.42      0.14      0.21       726
+           1       0.51      0.82      0.63       783
+
+    accuracy                           0.49      1509
+   macro avg       0.46      0.48      0.42      1509
+weighted avg       0.47      0.49      0.43      1509
+
+Confusion Matrix:
+ [[101 625]
+ [139 644]]
+
+Feature Importances:
+ Volume            0.264544
+Close             0.240432
+tweet_count       0.174779
+negative_ratio    0.173123
+positive_ratio    0.147123
+dtype: float64
+
