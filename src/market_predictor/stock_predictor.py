@@ -6,6 +6,7 @@ from sklearn.metrics import accuracy_score, classification_report, confusion_mat
 from transformers import pipeline
 from sklearn.model_selection import train_test_split
 from pathlib import Path
+import sys
 
 # Historical Market Data (Not sure if we are allowed to use this, but we'll ask)
 import yfinance as yf 
@@ -57,7 +58,15 @@ def combine_split_files():
                 for line in infile:
                     outfile.write(line)
 
-def do_analysis():
+def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_month=10000, tweet_batch_size=500):
+    if test_name != None:
+        print(f'Now Performing Test: {test_name}')
+
+    print('Test Parameters:', file=rfile)
+    print(f'random_seed: {random_seed}', file=rfile)
+    print(f'samples_per_month: {samples_per_month}', file=rfile)
+    print(f'tweet_batch_size: {tweet_batch_size}', file=rfile)
+
     # Extension of BART, analyzes market mood
     # Financial Language Model (LLM)
     finbert_analyzer = pipeline(
@@ -79,6 +88,13 @@ def do_analysis():
     tweets = pd.read_csv("Tweet.csv")
     company_tweets = pd.read_csv("Company_Tweet.csv")
     """
+
+    if results_file != None:
+        rfile_path = Path(results_file)
+        rfile_path.parent.mkdir(parents=True, exist_ok=True)
+        rfile = open(results_file, "w")
+    else:
+        rfile = sys.stdout
 
 
     #load google trends data
@@ -126,16 +142,16 @@ def do_analysis():
         .groupby("month", group_keys=False)
         .apply(
             lambda group: group.sample(
-                n=min(len(group), 10000),
-                random_state=42
+                n=min(len(group), samples_per_month),
+                random_state=random_seed
             )
         )
         .reset_index(drop=True)
         .copy()
     )
     sample_tweets["month"] = sample_tweets["post_date"].dt.to_period("M")
-    print("Total sampled tweets:", len(sample_tweets))
-    print("Months represented:", sample_tweets["month"].nunique())
+    print("Total sampled tweets:", len(sample_tweets), file=rfile)
+    print("Months represented:", sample_tweets["month"].nunique(), file=rfile)
 
     relevant_tweets = sample_tweets[
         sample_tweets["body"].notna() &
@@ -152,10 +168,8 @@ def do_analysis():
         print(f"Starting FinBERT on {len(relevant_tweets)} tweets...")
         sentiment_results = []
 
-        batch_size = 500
-
-        for start in range(0, len(relevant_tweets), batch_size):
-            end = min(start + batch_size, len(relevant_tweets))
+        for start in range(0, len(relevant_tweets), tweet_batch_size):
+            end = min(start + tweet_batch_size, len(relevant_tweets))
             batch = relevant_tweets["body"].iloc[start:end].tolist()
 
             results = finbert_analyzer(
@@ -177,8 +191,8 @@ def do_analysis():
             result["score"] for result in sentiment_results
         ]
 
-        print("\nSentiment counts:")
-        print(relevant_tweets["sentiment"].value_counts())
+        print("\nSentiment counts:", file=rfile)
+        print(relevant_tweets["sentiment"].value_counts(), file=rfile)
 
         relevant_tweets["date"] = (
             relevant_tweets["post_date"].dt.normalize()
@@ -212,13 +226,13 @@ def do_analysis():
                 daily_sentiment["negative"] / daily_sentiment["tweet_count"]
             )
         
-            print("\nDaily sentiment summary:")
-            print(daily_sentiment.head(20))
+            print("\nDaily sentiment summary:", file=rfile)
+            print(daily_sentiment.head(20), file=rfile)
         
 
         print(relevant_tweets[
             ["ticker_symbol", "body", "sentiment", "sentiment_score"]
-        ].head(20))
+        ].head(20), file=rfile)
 
         tickers = daily_sentiment["ticker_symbol"].unique()
 
@@ -249,7 +263,7 @@ def do_analysis():
         if all_prices:
             stock_prices = pd.concat(all_prices, ignore_index=True)
 
-        print("\nStock price data:")
+        print("\nStock price data:", file=rfile)
         print(stock_prices.head())
 
         combined_data = pd.merge(
@@ -260,27 +274,27 @@ def do_analysis():
         )
 
         # Information about our dataset
-        print("\nCombined dataset:")
+        print("\nCombined dataset:", file=rfile)
         print(combined_data.head())
-        print("\nDataset shape:", combined_data.shape)
-        print(relevant_tweets["sentiment"].value_counts())
+        print("\nDataset shape:", combined_data.shape, file=rfile)
+        print(relevant_tweets["sentiment"].value_counts(), file=rfile)
 
-        print("\nTweet date range:")
-        print(relevant_tweets["post_date"].min())
-        print(relevant_tweets["post_date"].max())
+        print("\nTweet date range:", file=rfile)
+        print(relevant_tweets["post_date"].min(), file=rfile)
+        print(relevant_tweets["post_date"].max(), file=rfile)
 
-        print("\nSentiment rows per company:")
-        print(daily_sentiment.groupby("ticker_symbol").size())
+        print("\nSentiment rows per company:", file=rfile)
+        print(daily_sentiment.groupby("ticker_symbol").size(), file=rfile)
 
-        print("\nCombined rows per company:")
-        print(combined_data.groupby("ticker_symbol").size())
+        print("\nCombined rows per company:", file=rfile)
+        print(combined_data.groupby("ticker_symbol").size(), file=rfile)
 
-        print("\nCombined date range:")
-        print(combined_data["date"].min())
-        print(combined_data["date"].max())
+        print("\nCombined date range:", file=rfile)
+        print(combined_data["date"].min(), file=rfile)
+        print(combined_data["date"].max(), file=rfile)
 
     else:
-        print("No relevant tweets found.")
+        print("No relevant tweets found.", file=rfile)
 
     # Run Random Forest here:
 
@@ -303,22 +317,77 @@ def do_analysis():
     x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, shuffle=False)
 
     #train random forest model
-    rf_classifer = RandomForestClassifier(n_estimators=100, max_depth=5, random_state=42)
+    rf_classifer = RandomForestClassifier(n_estimators=100, max_depth=5, random_state=random_seed)
     rf_classifer.fit(x_train, y_train)
 
     #make predictions
     y_pred = rf_classifer.predict(x_test)
 
-    print("Random Forest Results:")
-    print(f"Accuracy Score: {accuracy_score(y_test, y_pred):.4f}\n")
-    print("Classification Report:\n", classification_report(y_test, y_pred))
-    print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+    print("Random Forest Results:", file=rfile)
+    print(f"Accuracy Score: {accuracy_score(y_test, y_pred):.4f}\n", file=rfile)
+    print("Classification Report:\n", classification_report(y_test, y_pred), file=rfile)
+    print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred), file=rfile)
 
     #feature analysis
     feature_importances = pd.Series(
         rf_classifer.feature_importances_, index=features
     ).sort_values(ascending=False)
-    print("\nFeature Importances:\n", feature_importances)
+    print("\nFeature Importances:\n", feature_importances, file=rfile)
 
 combine_split_files()
-do_analysis()
+
+do_analysis(
+        test_name="Default Test",
+        results_file="results/default_results.txt",
+        random_seed=42,
+        samples_per_month=10000,
+        tweet_batch_size=500,
+)
+
+do_analysis(
+        test_name="Seed Change Test 1",
+        results_file="results/seed_change_test_1_results.txt",
+        random_seed=107,
+        samples_per_month=10000,
+        tweet_batch_size=500,
+)
+
+do_analysis(
+        test_name="Seed Change Test 2",
+        results_file="results/seed_change_test_2_results.txt",
+        random_seed=33445566,
+        samples_per_month=10000,
+        tweet_batch_size=500,
+)
+
+do_analysis(
+        test_name="Sample Change Test 1",
+        results_file="results/sample_change_test_1_results.txt",
+        random_seed=42,
+        samples_per_month=1000,
+        tweet_batch_size=500,
+)
+
+do_analysis(
+        test_name="Sample Change Test 2",
+        results_file="results/sample_change_test_2_results.txt",
+        random_seed=42,
+        samples_per_month=100000,
+        tweet_batch_size=500,
+)
+
+do_analysis(
+        test_name="Batch Change Test 1",
+        results_file="results/batch_change_test_1_results.txt",
+        random_seed=42,
+        samples_per_month=10000,
+        tweet_batch_size=250,
+)
+
+do_analysis(
+        test_name="Batch Change Test 2",
+        results_file="results/batch_change_test_2_results.txt",
+        random_seed=42,
+        samples_per_month=10000,
+        tweet_batch_size=1000,
+)
