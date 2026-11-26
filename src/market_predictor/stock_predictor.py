@@ -105,7 +105,7 @@ sample_tweets = (
     .groupby("month", group_keys=False)
     .apply(
         lambda group: group.sample(
-            n=min(len(group), 10000),
+            n=min(len(group), 100),
             random_state=42
         )
     )
@@ -225,6 +225,8 @@ if not relevant_tweets.empty:
 
     if all_prices:
         stock_prices = pd.concat(all_prices, ignore_index=True)
+        stock_prices = stock_prices.sort_values(["ticker_symbol", "date"]).reset_index(drop=True)
+        stock_prices["next_day_close"] = stock_prices.groupby("ticker_symbol")["Close"].shift(-1)
 
     print("\nStock price data:")
     print(stock_prices.head())
@@ -274,14 +276,11 @@ else:
 #sort data by company and date to ensure proper time series order
 combined_data = combined_data.sort_values(["ticker_symbol", "date"]).reset_index(drop=True)
 
-#returns 1 if the next day's closing price is higher than today's, else 0
-combined_data["next_day_close"] = combined_data.groupby("ticker_symbol")["Close"].shift(-1)
-combined_data["target"] = (combined_data["next_day_close"] > combined_data["Close"]).astype(int)
-
 features = ["positive_ratio", "negative_ratio", "tweet_count", "Open", "High", "Low", "Close", "Volume"]
 
-#drop rows with NaN values in the target column (last day for each company)
-model_data = (combined_data.dropna(subset=["target"] + features).sort_values(["date", "ticker_symbol"]).reset_index(drop=True))
+#drop rows with NaN values in next_day_close (last day for each company)
+model_data = (combined_data.dropna(subset=["next_day_close"] + features).sort_values(["date", "ticker_symbol"]).reset_index(drop=True))
+model_data["target"] = (model_data["next_day_close"] > model_data["Close"]).astype(int)
 
 #split in order by cutoff date across all companies
 unique_dates = np.sort(model_data["date"].unique())
@@ -297,7 +296,7 @@ x_test = model_data.loc[test_mask, features]
 y_test = model_data.loc[test_mask, "target"]
 
 #train random forest model
-rf_classifer = RandomForestClassifier(n_estimators=100, max_depth=5, random_state=42)
+rf_classifer = RandomForestClassifier(n_estimators=500,max_depth=2, min_samples_leaf=5, class_weight=None,random_state=42,n_jobs=-1)
 rf_classifer.fit(x_train, y_train)
 
 #make predictions
