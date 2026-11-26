@@ -59,6 +59,13 @@ def combine_split_files():
                     outfile.write(line)
 
 def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_month=10000, tweet_batch_size=500):
+    if results_file != None:
+        rfile_path = Path(results_file)
+        rfile_path.parent.mkdir(parents=True, exist_ok=True)
+        rfile = open(results_file, "w")
+    else:
+        rfile = sys.stdout
+
     if test_name != None:
         print(f'Now Performing Test: {test_name}')
 
@@ -88,14 +95,6 @@ def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_m
     tweets = pd.read_csv("Tweet.csv")
     company_tweets = pd.read_csv("Company_Tweet.csv")
     """
-
-    if results_file != None:
-        rfile_path = Path(results_file)
-        rfile_path.parent.mkdir(parents=True, exist_ok=True)
-        rfile = open(results_file, "w")
-    else:
-        rfile = sys.stdout
-
 
     #load google trends data
     trends_path = DATA_DIR / "google_trends.tsv"
