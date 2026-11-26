@@ -4,45 +4,29 @@ import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from transformers import pipeline
-from sklearn.model_selection import train_test_split
 from pathlib import Path
 
 # Historical Market Data (Not sure if we are allowed to use this, but we'll ask)
-import yfinance as yf 
+import yfinance as yf
 
 # Extension of BART, analyzes market mood
 # Financial Language Model (LLM)
 finbert_analyzer = pipeline(
     "sentiment-analysis",
-    model = "ProsusAI/finbert"
+    model="ProsusAI/finbert"
 )
-""" 
-# Load in google trends data
-trends = pd.read_csv("google_trends.tsv", sep="\t")
-
-# Convert date 
-trends["date"] = pd.to_datetime(
-    trends["date"],
-    format = "%b %Y"
-)
-
-# Load in kaggle datset - NEED TO FIGURE OUT HOW TO CONDENSE THESE FILES
-companies = pd.read_csv("Company.csv")
-tweets = pd.read_csv("Tweet.csv")
-company_tweets = pd.read_csv("Company_Tweet.csv")
-"""
 
 SCRIPT_DIR = Path(__file__).resolve().parent          # src/market_predictor
 PROJECT_ROOT = SCRIPT_DIR.parent.parent               # cs-460-project root
 
-#data directory
+# data directory
 DATA_DIR = PROJECT_ROOT / "data"
 
-#load google trends data
+# load google trends data
 trends_path = DATA_DIR / "google_trends.tsv"
 trends = pd.read_csv(trends_path, sep="\t")
 
-# Convert date 
+# Convert date
 trends["date"] = pd.to_datetime(
     trends["date"],
     format="%b %Y"
@@ -53,9 +37,47 @@ companies = pd.read_csv(DATA_DIR / "Company.csv")
 tweets = pd.read_csv(DATA_DIR / "Tweet.csv")
 company_tweets = pd.read_csv(DATA_DIR / "Company_Tweet.csv")
 
+# Map Google Trends stock/company names to ticker_symbol and compute 1-month lagged interest
+company_name_map = (
+    companies.assign(
+        clean_name=companies["company_name"].astype(str).str.strip().str.lower()
+    )
+    .drop_duplicates(subset=["clean_name"])
+    .set_index("clean_name")["ticker_symbol"]
+)
+
+stock_name_overrides = {
+    "apple": "AAPL",
+    "google": "GOOG",
+    "amazon": "AMZN",
+    "tesla": "TSLA",
+    "microsoft": "MSFT",
+}
+
+trends["month"] = trends["date"].dt.to_period("M")
+trends["interest"] = pd.to_numeric(trends["interest"], errors="coerce")
+clean_stock = trends["stock"].astype(str).str.strip().str.lower()
+trends["ticker_symbol"] = (
+    clean_stock
+    .map(company_name_map)
+    .fillna(clean_stock.map(stock_name_overrides))
+)
+trends = trends.dropna(subset=["ticker_symbol", "interest"]).copy()
+
+trends_monthly = (
+    trends.groupby(["ticker_symbol", "month"], as_index=False)["interest"]
+    .mean()
+    .sort_values(["ticker_symbol", "month"])
+    .reset_index(drop=True)
+)
+trends_monthly["trend_interest_lag1"] = (
+    trends_monthly.groupby("ticker_symbol")["interest"].shift(1)
+)
+trends_features = trends_monthly[["ticker_symbol", "month", "trend_interest_lag1"]].copy()
+
 # Merge tweets with their corresponding companies
 merged_tweets = pd.merge(
-    tweets, 
+    tweets,
     company_tweets,
     on="tweet_id",
     how="inner"
@@ -117,14 +139,13 @@ if not relevant_tweets.empty:
 
         results = finbert_analyzer(
             batch,
-            batch_size = 64,
-            truncation = True
+            batch_size=64,
+            truncation=True
         )
 
         sentiment_results.extend(results)
 
         print(f"Processed {end}/{len(relevant_tweets)} tweets")
-
 
     relevant_tweets["sentiment"] = [
         result["label"] for result in sentiment_results
@@ -142,36 +163,35 @@ if not relevant_tweets.empty:
     )
 
     daily_sentiment = (
-            relevant_tweets
-            .groupby(["ticker_symbol", "date", "sentiment"])
-            .size()
-            .unstack(fill_value=0)
-            .reset_index()
-        )
-    
-        # O values for sentiment in non-existent column
+        relevant_tweets
+        .groupby(["ticker_symbol", "date", "sentiment"])
+        .size()
+        .unstack(fill_value=0)
+        .reset_index()
+    )
+
+    # 0 values for sentiment in non-existent column
     for sentiment in ["positive", "negative", "neutral"]:
         if sentiment not in daily_sentiment.columns:
             daily_sentiment[sentiment] = 0
-    
-        # Calculate total tweets per company per day
-        daily_sentiment["tweet_count"] = (
-            daily_sentiment["positive"]
-            + daily_sentiment["negative"]
-            + daily_sentiment["neutral"]
-        )
-    
-        daily_sentiment["positive_ratio"] = (
-            daily_sentiment["positive"] / daily_sentiment["tweet_count"]
-        )
-    
-        daily_sentiment["negative_ratio"] = (
-            daily_sentiment["negative"] / daily_sentiment["tweet_count"]
-        )
-    
-        print("\nDaily sentiment summary:")
-        print(daily_sentiment.head(20))
-    
+
+    # Calculate total tweets per company per day
+    daily_sentiment["tweet_count"] = (
+        daily_sentiment["positive"]
+        + daily_sentiment["negative"]
+        + daily_sentiment["neutral"]
+    )
+
+    daily_sentiment["positive_ratio"] = (
+        daily_sentiment["positive"] / daily_sentiment["tweet_count"]
+    )
+
+    daily_sentiment["negative_ratio"] = (
+        daily_sentiment["negative"] / daily_sentiment["tweet_count"]
+    )
+
+    print("\nDaily sentiment summary:")
+    print(daily_sentiment.head(20))
 
     print(relevant_tweets[
         ["ticker_symbol", "body", "sentiment", "sentiment_score"]
@@ -181,7 +201,7 @@ if not relevant_tweets.empty:
 
     start_date = daily_sentiment["date"].min().strftime("%Y-%m-%d")
     end_date = (
-        daily_sentiment["date"].max() + pd.Timedelta(days = 1)
+        daily_sentiment["date"].max() + pd.Timedelta(days=1)
     ).strftime("%Y-%m-%d")
 
     all_prices = []
@@ -189,9 +209,9 @@ if not relevant_tweets.empty:
     for ticker in tickers:
         print(f"Downloading {ticker}...")
         history = yf.Ticker(ticker).history(
-            start = start_date, 
-            end = end_date,
-            auto_adjust = False
+            start=start_date,
+            end=end_date,
+            auto_adjust=False
         )
 
         if not history.empty:
@@ -215,6 +235,16 @@ if not relevant_tweets.empty:
         on=["ticker_symbol", "date"],
         how="inner"
     )
+
+    # Merge lagged monthly Google Trends interest onto combined_data
+    combined_data["month"] = combined_data["date"].dt.to_period("M")
+    combined_data = pd.merge(
+        combined_data,
+        trends_features,
+        on=["ticker_symbol", "month"],
+        how="left"
+    )
+    combined_data["trend_interest_lag1"] = combined_data["trend_interest_lag1"].fillna(0.0)
 
     # Information about our dataset
     print("\nCombined dataset:")
@@ -242,22 +272,29 @@ else:
 # Run Random Forest here:
 
 #sort data by company and date to ensure proper time series order
-combined_data = combined_data.sort_values(["ticker_symbol","date"]).reset_index(drop=True)
+combined_data = combined_data.sort_values(["ticker_symbol", "date"]).reset_index(drop=True)
 
 #returns 1 if the next day's closing price is higher than today's, else 0
 combined_data["next_day_close"] = combined_data.groupby("ticker_symbol")["Close"].shift(-1)
 combined_data["target"] = (combined_data["next_day_close"] > combined_data["Close"]).astype(int)
 
+features = ["positive_ratio", "negative_ratio", "tweet_count", "Open", "High", "Low", "Close", "Volume"]
+
 #drop rows with NaN values in the target column (last day for each company)
-model_data = combined_data.dropna(subset=["target"]).copy()
+model_data = (combined_data.dropna(subset=["target"] + features).sort_values(["date", "ticker_symbol"]).reset_index(drop=True))
 
-features = ["positive_ratio", "negative_ratio", "tweet_count", "Close", "Volume"] 
+#split in order by cutoff date across all companies
+unique_dates = np.sort(model_data["date"].unique())
+split_idx = int(len(unique_dates) * 0.8)
+cutoff_date = unique_dates[split_idx]
 
-x = model_data[features]
-y = model_data["target"]
+train_mask = model_data["date"] < cutoff_date
+test_mask = model_data["date"] >= cutoff_date
 
-#split data into training and testing sets using shuffle=False to maintain time series order
-x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, shuffle=False)
+x_train = model_data.loc[train_mask, features]
+y_train = model_data.loc[train_mask, "target"]
+x_test = model_data.loc[test_mask, features]
+y_test = model_data.loc[test_mask, "target"]
 
 #train random forest model
 rf_classifer = RandomForestClassifier(n_estimators=100, max_depth=5, random_state=42)
@@ -271,7 +308,7 @@ print(f"Accuracy Score: {accuracy_score(y_test, y_pred):.4f}\n")
 print("Classification Report:\n", classification_report(y_test, y_pred))
 print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
 
-#feature analysis
+#Feature analysis
 feature_importances = pd.Series(
     rf_classifer.feature_importances_, index=features
 ).sort_values(ascending=False)
