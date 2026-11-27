@@ -70,6 +70,11 @@ def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_m
     print(f'random_seed: {random_seed}', file=rfile)
     print(f'samples_per_month: {samples_per_month}', file=rfile)
     print(f'tweet_batch_size: {tweet_batch_size}', file=rfile)
+    print(f'forest_n_estimators: {forest_n_estimators}', file=rfile)
+    print(f'forest_max_depth: {forest_max_depth}', file=rfile)
+    print(f'forest_min_samples_leaf: {forest_min_samples_leaf}', file=rfile)
+    print(f'forest_n_jobs: {forest_n_jobs}', file=rfile)
+    print(file=rfile)
 
     # Extension of BART, analyzes market mood
     # Financial Language Model (LLM)
