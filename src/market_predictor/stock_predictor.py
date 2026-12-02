@@ -6,7 +6,7 @@ from sklearn.metrics import accuracy_score, classification_report, confusion_mat
 from transformers import pipeline
 from pathlib import Path
 
-# Historical Market Data (Not sure if we are allowed to use this, but we'll ask)
+# Historical Market Data 
 import yfinance as yf
 SCRIPT_DIR = Path(__file__).resolve().parent          # src/market_predictor
 PROJECT_ROOT = SCRIPT_DIR.parent.parent               # cs-460-project root
