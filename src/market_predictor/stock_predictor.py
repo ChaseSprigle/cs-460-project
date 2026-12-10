@@ -372,6 +372,16 @@ def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_m
     print("Classification Report:\n", classification_report(y_test, y_pred), file=rfile)
     print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred), file=rfile)
 
+    #Accuracy by company
+    company_results = model_data.loc[test_mask, ["ticker_symbol", "target"]].copy()
+    company_results["y_pred"] = y_pred
+
+    for company, group in company_results.groupby("ticker_symbol"):
+        accuracy = accuracy_score(group["target"], group["y_pred"])
+        print(f"\nCompany: {company}", file=rfile)
+        print(f"Accuracy Score: {accuracy:.2f}", file=rfile)
+    
+
     #Feature analysis
     feature_importances = pd.Series(
         rf_classifer.feature_importances_, index=features
@@ -384,7 +394,7 @@ do_analysis(
         test_name="Default Test",
         results_file="results/default_results.txt",
         random_seed=42,
-        samples_per_month=100,
+        samples_per_month=10,
         tweet_batch_size=500,
         forest_n_estimators=500,
         forest_max_depth=2,
