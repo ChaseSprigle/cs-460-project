@@ -55,7 +55,7 @@ def combine_split_files():
                 for line in infile:
                     outfile.write(line)
 
-def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_month=10000, tweet_batch_size=500, forest_n_estimators=500, forest_max_depth=2, forest_min_samples_leaf=5, forest_n_jobs=-1):
+def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_month=10000, tweet_batch_size=500, forest_n_estimators=100, forest_max_depth=5, forest_min_samples_leaf=5, forest_n_jobs=-1):
     if results_file != None:
         rfile_path = Path(results_file)
         rfile_path.parent.mkdir(parents=True, exist_ok=True)
@@ -341,7 +341,7 @@ def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_m
     #sort data by company and date to ensure proper time series order
     combined_data = combined_data.sort_values(["ticker_symbol", "date"]).reset_index(drop=True)
 
-    features = ["positive_ratio", "negative_ratio", "tweet_count", "Open", "High", "Low", "Close", "Volume"] # focus on volume, try just google trends , look at individual stocks
+    features = ["positive_ratio", "negative_ratio", "tweet_count", "trend_interest_lag1", "Open", "High", "Low", "Close", "Volume"] # focus on volume, try just google trends , look at individual stocks
 
     #drop rows with NaN values in next_day_close (last day for each company)
     model_data = (combined_data.dropna(subset=["next_day_close"] + features).sort_values(["date", "ticker_symbol"]).reset_index(drop=True))
@@ -384,7 +384,7 @@ do_analysis(
         test_name="Default Test",
         results_file="results/default_results.txt",
         random_seed=42,
-        samples_per_month=10000,
+        samples_per_month=100,
         tweet_batch_size=500,
         forest_n_estimators=500,
         forest_max_depth=2,
