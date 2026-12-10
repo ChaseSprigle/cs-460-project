@@ -55,7 +55,7 @@ def combine_split_files():
                 for line in infile:
                     outfile.write(line)
 
-def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_month=10000, tweet_batch_size=500, forest_n_estimators=100, forest_max_depth=5, forest_min_samples_leaf=5, forest_n_jobs=-1):
+def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_month=10000, tweet_batch_size=500, forest_n_estimators=100, forest_max_depth=5, forest_min_samples_leaf=5, forest_n_jobs=-1, just_trends=False, just_tweets=False):
     if results_file != None:
         rfile_path = Path(results_file)
         rfile_path.parent.mkdir(parents=True, exist_ok=True)
@@ -74,6 +74,8 @@ def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_m
     print(f'forest_max_depth: {forest_max_depth}', file=rfile)
     print(f'forest_min_samples_leaf: {forest_min_samples_leaf}', file=rfile)
     print(f'forest_n_jobs: {forest_n_jobs}', file=rfile)
+    print(f'just_trends: {just_trends}', file=rfile)
+    print(f'just_tweets: {just_tweets}', file=rfile)
     print(file=rfile)
 
     # Extension of BART, analyzes market mood
@@ -341,7 +343,14 @@ def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_m
     #sort data by company and date to ensure proper time series order
     combined_data = combined_data.sort_values(["ticker_symbol", "date"]).reset_index(drop=True)
 
-    features = ["positive_ratio", "negative_ratio", "tweet_count", "trend_interest_lag1", "Open", "High", "Low", "Close", "Volume"] # focus on volume, try just google trends , look at individual stocks
+    if just_trends and just_tweets:
+        features = ["positive_ratio", "negative_ratio", "tweet_count", "trend_interest_lag1", "Open", "High", "Low", "Close", "Volume"]
+    elif just_trends:
+        features = ["positive_ratio", "negative_ratio", "trend_interest_lag1", "Open", "High", "Low", "Close", "Volume"]
+    elif just_tweets:
+        features = ["positive_ratio", "negative_ratio", "tweet_count", "Open", "High", "Low", "Close", "Volume"]
+    else:
+        features = ["positive_ratio", "negative_ratio", "tweet_count", "trend_interest_lag1", "Open", "High", "Low", "Close", "Volume"]
 
     #drop rows with NaN values in next_day_close (last day for each company)
     model_data = (combined_data.dropna(subset=["next_day_close"] + features).sort_values(["date", "ticker_symbol"]).reset_index(drop=True))
@@ -381,13 +390,39 @@ def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_m
 combine_split_files()
 
 do_analysis(
-        test_name="Default Test",
-        results_file="results/default_results.txt",
+        test_name="All Data Test",
+        results_file="results/all_data_results.txt",
         random_seed=42,
-        samples_per_month=100,
+        samples_per_month=50,
         tweet_batch_size=500,
         forest_n_estimators=500,
         forest_max_depth=2,
         forest_min_samples_leaf=5,
         forest_n_jobs=-1,
+)
+
+do_analysis(
+        test_name="Tweet Only Test",
+        results_file="results/tweet_only_results.txt",
+        random_seed=42,
+        samples_per_month=50,
+        tweet_batch_size=500,
+        forest_n_estimators=500,
+        forest_max_depth=2,
+        forest_min_samples_leaf=5,
+        forest_n_jobs=-1,
+        just_tweets=True,
+)
+
+do_analysis(
+        test_name="Trends Only Test",
+        results_file="results/trends_only_results.txt",
+        random_seed=42,
+        samples_per_month=50,
+        tweet_batch_size=500,
+        forest_n_estimators=500,
+        forest_max_depth=2,
+        forest_min_samples_leaf=5,
+        forest_n_jobs=-1,
+        just_trends=True,
 )
