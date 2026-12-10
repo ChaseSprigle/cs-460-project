@@ -341,7 +341,7 @@ def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_m
     #sort data by company and date to ensure proper time series order
     combined_data = combined_data.sort_values(["ticker_symbol", "date"]).reset_index(drop=True)
 
-    features = ["positive_ratio", "negative_ratio", "tweet_count", "Open", "High", "Low", "Close", "Volume"]
+    features = ["positive_ratio", "negative_ratio", "tweet_count", "Open", "High", "Low", "Close", "Volume"] # focus on volume, try just google trends , look at individual stocks
 
     #drop rows with NaN values in next_day_close (last day for each company)
     model_data = (combined_data.dropna(subset=["next_day_close"] + features).sort_values(["date", "ticker_symbol"]).reset_index(drop=True))
