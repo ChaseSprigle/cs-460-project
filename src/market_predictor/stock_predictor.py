@@ -346,7 +346,7 @@ def do_analysis(test_name=None, results_file=None, random_seed=42, samples_per_m
     if just_trends and just_tweets:
         features = ["positive_ratio", "negative_ratio", "tweet_count", "trend_interest_lag1", "Open", "High", "Low", "Close", "Volume"]
     elif just_trends:
-        features = ["positive_ratio", "negative_ratio", "trend_interest_lag1", "Open", "High", "Low", "Close", "Volume"]
+        features = ["trend_interest_lag1", "Open", "High", "Low", "Close", "Volume"]
     elif just_tweets:
         features = ["positive_ratio", "negative_ratio", "tweet_count", "Open", "High", "Low", "Close", "Volume"]
     else:
@@ -393,7 +393,7 @@ do_analysis(
         test_name="All Data Test",
         results_file="results/all_data_results.txt",
         random_seed=42,
-        samples_per_month=50,
+        samples_per_month=100,
         tweet_batch_size=500,
         forest_n_estimators=500,
         forest_max_depth=2,
@@ -405,7 +405,7 @@ do_analysis(
         test_name="Tweet Only Test",
         results_file="results/tweet_only_results.txt",
         random_seed=42,
-        samples_per_month=50,
+        samples_per_month=100,
         tweet_batch_size=500,
         forest_n_estimators=500,
         forest_max_depth=2,
@@ -418,7 +418,7 @@ do_analysis(
         test_name="Trends Only Test",
         results_file="results/trends_only_results.txt",
         random_seed=42,
-        samples_per_month=50,
+        samples_per_month=100,
         tweet_batch_size=500,
         forest_n_estimators=500,
         forest_max_depth=2,
