@@ -394,7 +394,7 @@ do_analysis(
         test_name="Default Test",
         results_file="results/default_results.txt",
         random_seed=42,
-        samples_per_month=10,
+        samples_per_month=100,
         tweet_batch_size=500,
         forest_n_estimators=500,
         forest_max_depth=2,
